@@ -1,7 +1,14 @@
 import Link from 'next/link';
 import { ZESHU_LEGAL_BUSINESS as business } from '../lib/legal-business-details';
 
+export const metadata = { title: 'Customer Policies & Payment Terms', description: 'Zeshu marketplace terms, privacy, cancellation, refunds, delivery, payments and customer support.', alternates: { canonical: '/policies' } };
+
 const sections = [
+  {"id":"about","title":"About Us","body":["Zeshu is a marketplace and everyday-services discovery platform based in Jagtial, Telangana, India. Independent sellers and service providers retain responsibility for their supplies. Zeshu coordinates discovery, customer support and eligible ordering, delivery and payment services. Not every displayed department is available for live transactions."]},
+  {"id":"refund-process","title":"Refund Requests & Payment Disputes","body":["Contact support@zeshu.in or the Help Center with your order reference, payment reference, amount and transaction date. Never send an OTP, PIN, CVV or full card number. Zeshu will investigate duplicate, failed, incorrect and disputed payments and communicate the outcome and refund reference when available.","Approved monetary refunds are normally processed within 5–7 business days after approval. The receiving bank or payment provider may require additional time to credit the original payment method. Applicable mandatory deadlines and payment-network dispute rights take precedence. Test transactions do not move real money."]},
+  {"id":"prohibited-products","title":"Prohibited Products & Services","body":["Sellers and providers must not list unlawful, counterfeit, stolen, unsafe, recalled or misrepresented goods or services, illegal drugs, weapons, prohibited gambling or other items prohibited by applicable law or the approved payment provider. Restricted or regulated categories require applicable licences and prior platform and payment-provider approval. Zeshu may remove noncompliant listings and suspend access subject to applicable law."]},
+  {"id":"account-deletion","title":"Account Deletion & Privacy Requests","body":["To request account deletion, correction or withdrawal of optional consent, email privacy@zeshu.in from your registered email where available or use the Help Center. Zeshu may request proportionate identity verification through a secure channel. Information needed for lawful accounting, fraud prevention, disputes or other mandatory retention may be retained for the applicable period. Deletion does not extinguish outstanding lawful obligations or statutory refund rights."]},
+  {"id":"service-fulfilment","title":"Service Delivery & Booking Confirmation","body":["All prices and payable amounts are in Indian rupees (INR). Applicable charges, taxes and the actual delivery estimate or agreed service date must be shown before an enabled payment or booking is accepted. Enquiries and quotation requests are not confirmed bookings. For paid services, cancellation conditions, provider identity, scope and delivery or appointment terms must be disclosed before acceptance. If an accepted paid service cannot be supplied, applicable refunds and consumer remedies remain available.","Real payments and seller settlements must not be activated for a category until the relevant payment provider and operational approvals are in place. Cashfree is not represented as an active payment provider."]},
   {
     id: 'terms',
     title: 'Terms & Conditions',
@@ -181,12 +188,13 @@ export default function PoliciesPage() {
           <p className="text-xs font-black uppercase tracking-[0.18em] text-[#a6dfba]">Zeshu Trust Center</p>
           <h1 className="mt-2 text-3xl font-black tracking-tight md:text-5xl">Policies &amp; customer information</h1>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-[#d9f3e3]">Clear information about ordering, delivery, payments, rewards, service availability, privacy, and support.</p>
-          <p className="mt-3 text-xs font-bold text-[#b9e8c8]">Last updated: 23 November 2026</p>
+          <p className="mt-3 text-xs font-bold text-[#b9e8c8]">Last updated: 6 December 2026</p>
         </header>
         <nav aria-label="Policy sections" className="mt-6 rounded-2xl border border-slate-200 bg-white p-4">
           <p className="text-xs font-black uppercase tracking-wider text-slate-500">On this page</p>
           <div className="mt-3 flex flex-wrap gap-2">{sections.map((section) => <a key={section.id} href={`#${section.id}`} className="rounded-lg bg-emerald-50 px-3 py-2 text-xs font-black text-[#075E45]">{section.title}</a>)}</div>
         </nav>
+        <div className="mt-4 flex flex-wrap gap-4 text-sm font-bold text-[#075E45]"><Link href="/business-details">About Zeshu &amp; registered business</Link><Link href="/help">Contact Us &amp; Help Center</Link></div>
         <div className="mt-6 space-y-4">
           {sections.map((section) => <section id={section.id} key={section.id} className="scroll-mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><h2 className="text-lg font-black">{section.title}</h2>{section.body.map((paragraph) => <p key={paragraph} className="mt-3 text-sm leading-6 text-slate-600">{paragraph}</p>)}</section>)}
         </div>
