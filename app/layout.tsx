@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     "Explore local groceries in Jagtial, restaurant table requests, scheduled transport quotes, fashion, home services and recharge or bill discovery. Availability depends on verified partners.",
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: [{ url: "/zeshu-glossy-icon.png", sizes: "512x512", type: "image/png" }],
+    icon: [{ url: "/zeshu-glossy-icon-192.png", sizes: "192x192", type: "image/png" }],
     apple: "/zeshu-glossy-icon.png",
   },
   appleWebApp: {
@@ -105,6 +105,7 @@ const organizationWebsiteJsonLd = {
       "@id": "https://zeshu.in/#website",
       url: "https://zeshu.in/",
       name: "Zeshu",
+      alternateName: "Zeshu.in",
       publisher: { "@id": "https://zeshu.in/#organization" },
     },
   ],

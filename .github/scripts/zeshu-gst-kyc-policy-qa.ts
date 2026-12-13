@@ -26,7 +26,7 @@ for (const field of ['business-gst','marketplace-model','seller-payouts-taxes','
 for (const term of ['business.gstin','business.legalName','business.registeredAddress','Zeshu Cash','no seller membership can be charged','Seller Payouts', 'statutory rights','48 hours','one month', 'privacy@zeshu.in']) {
   assert(policy.toLowerCase().includes(term.toLowerCase()), 'Missing policy evidence: ' + term);
 }
-assert(policy.includes('Last updated: 23 November 2026'));
+assert(policy.includes('Last updated: 6 December 2026'));
 assert(info.includes('Registered business details'));
 assert(info.includes('Products, pricing'));
 assert(info.includes('seller')); 
