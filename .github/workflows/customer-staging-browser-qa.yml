@@ -177,6 +177,37 @@ jobs:
           name: homepage-responsive-screenshots
           path: homepage-responsive-*.png
 
+      - name: Verify partner portal guest access and admin separation
+        shell: bash
+        run: |
+          node --input-type=module <<'NODE'
+          import { chromium } from 'playwright';
+          const base = process.env.BASE_URL;
+          const browser = await chromium.launch({headless:true});
+          try {
+            const page = await browser.newPage({viewport:{width:390,height:844}});
+            const check = (ok, message) => { if (!ok) throw new Error(message); };
+            for (const route of ['/api/partner/workspaces','/api/admin/partner-applications']) {
+              const response = await page.request.get(base+route);
+              check(response.status()===401, 'Guest unexpectedly allowed: '+route+' '+response.status());
+            }
+            const application = await page.request.post(base+'/api/partner/applications',{data:{}});
+            check(application.status()===401, 'Guest application must require verified login');
+            await page.goto(base+'/partner',{waitUntil:'domcontentloaded',timeout:60000});
+            await page.getByRole('heading',{name:'Zeshu Partner',exact:true}).waitFor({timeout:20000});
+            await page.getByRole('heading',{name:'Mobile OTP sign-in'}).waitFor({timeout:20000});
+            check((await page.locator('body').innerText()).includes('First 10 eligible completed orders'),'Partner plan missing');
+            const manifest = await page.request.get(base+'/partner.webmanifest');
+            check(manifest.ok(),'Partner manifest unavailable');
+            check((await manifest.json()).start_url==='/partner','Incorrect Partner app start URL');
+            for(const route of ['/partner/dine','/partner/store','/partner/move','/partner/promoter']){
+              await page.goto(base+route,{waitUntil:'domcontentloaded',timeout:60000});
+              await page.getByText('Please sign in to Zeshu Partner.',{exact:true}).waitFor({timeout:20000});
+            }
+            console.log('ZESHU_PARTNER_GUEST_BOUNDARIES=PASS');
+          } finally { await browser.close(); }
+          NODE
+
       - name: Verify mobile storefront search and controls
         shell: bash
         run: |
