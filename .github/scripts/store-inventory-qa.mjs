@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {parseCsv,previewImport,validGtin,gtinKey,findMaster,onlineStockPreview} from '../../app/lib/store-inventory.ts';
+assert(validGtin('8901234567890')===false);
+assert(validGtin('4006381333931'));
+assert.equal(gtinKey('4006381333931'),'04006381333931');
+assert.deepEqual(parseCsv('a,b\r\n"one, two","x""y"'),[['a','b'],['one, two','x"y']]);
+assert.throws(()=>parseCsv('a,b\n"unfinished'));
+const catalog=[{id:'verified',name:'Example 100 g',category:'Snacks',unit:'pcs',barcode:'4006381333931'}];
+assert.equal(findMaster('4006381333931','',catalog)?.id,'verified');
+assert.equal(findMaster('4006381333932','Example 100 g',catalog),undefined);
+const csv='Item Name,EAN,MRP,Selling Price,GST%,Stock Qty,Unit\nExample 100 g,4006381333931,100,95,5,12,pcs';
+assert.equal(previewImport(csv,catalog)[0].issues.length,0);
+assert(previewImport(csv.replace(',95,',',105,'),catalog)[0].issues.includes('Selling price exceeds MRP'));
+assert(previewImport(csv+'\n'+csv.split('\n')[1],catalog).every(r=>r.duplicate));
+assert.equal(onlineStockPreview(2),0);assert.equal(onlineStockPreview(5),3);assert.equal(onlineStockPreview(null),0);
+console.log('ZESHU_STORE_INVENTORY_PREVIEW_QA=PASS');

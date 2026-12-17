@@ -108,6 +108,8 @@ jobs:
       - name: Verify Zeshu GST and marketplace customer policies
         run: node --experimental-strip-types .github/scripts/zeshu-gst-kyc-policy-qa.ts
       - run: node --experimental-strip-types .github/scripts/founding-partner-qa.ts
+      - name: Verify inventory CSV validation and stock preview
+        run: node --experimental-strip-types .github/scripts/store-inventory-qa.mjs
       - name: Verify seven Zeshu app-in-app departments and safe contextual navigation
         run: node --experimental-strip-types .github/scripts/departments-app-in-app-qa.ts
       - name: Verify Zeshu Home Services quote-only and safeguarding launch gates
