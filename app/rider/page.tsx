@@ -10,13 +10,16 @@ import {
   Navigation,
   LogOut,
 } from "lucide-react";
-import { riderSupabase } from "../lib/browser-supabase";
+import { usePathname } from "next/navigation";
+import { riderSupabase, partnerSupabase } from "../lib/browser-supabase";
 import OrderAlertManager from "../components/OrderAlertManager";
 import MoveMatchingRiderPanel from "../components/MoveMatchingRiderPanel";
 
-const supabase = riderSupabase();
+
 
 export default function RiderDashboard() {
+  const pathname = usePathname();
+  const supabase = pathname?.startsWith('/partner/') ? partnerSupabase() : riderSupabase();
   const [authState, setAuthState] = useState<"checking" | "login" | "blocked" | "dashboard">("checking");
   const [phoneNumber, setPhoneNumber] = useState("");
   const [otp, setOtp] = useState("");

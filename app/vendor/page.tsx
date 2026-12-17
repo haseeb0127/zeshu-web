@@ -24,10 +24,11 @@ import {
 } from "lucide-react";
 import StatusBadge from "../components/StatusBadge";
 import OrderAlertManager from "../components/OrderAlertManager";
-import { vendorSupabase } from "../lib/browser-supabase";
+import { usePathname } from "next/navigation";
+import { vendorSupabase, partnerSupabase } from "../lib/browser-supabase";
 import { VENDOR_PRODUCT_CATEGORIES } from "../lib/catalog-categories";
 
-const supabase = vendorSupabase();
+
 
 type Tab = "dashboard" | "orders" | "products" | "analytics";
 type Vendor = { id: string; business_name: string | null; is_open: boolean | null; local_30_min_enabled: boolean | null };
@@ -120,6 +121,8 @@ function isToday(value: unknown) {
 }
 
 export default function VendorDashboard() {
+  const pathname = usePathname();
+  const supabase = pathname?.startsWith('/partner/') ? partnerSupabase() : vendorSupabase();
   const [vendor, setVendor] = useState<Vendor | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [products, setProducts] = useState<Product[]>([]);

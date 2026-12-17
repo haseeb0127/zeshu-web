@@ -1,12 +1,13 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-type BrowserRole = 'customer' | 'admin' | 'vendor' | 'rider';
+type BrowserRole = 'customer' | 'admin' | 'vendor' | 'rider' | 'partner';
 
 const storageKeys: Record<BrowserRole, string> = {
   customer: 'zeshu-customer-auth',
   admin: 'zeshu-admin-auth',
   vendor: 'zeshu-vendor-auth',
   rider: 'zeshu-rider-auth',
+  partner: 'zeshu-partner-auth',
 };
 
 const STAGING_SUPABASE_URL = 'https://xdzgdhupfgsdyzellpqq.supabase.co';
@@ -58,3 +59,5 @@ export const customerSupabase = () => getBrowserSupabaseClient('customer');
 export const adminSupabase = () => getBrowserSupabaseClient('admin');
 export const vendorSupabase = () => getBrowserSupabaseClient('vendor');
 export const riderSupabase = () => getBrowserSupabaseClient('rider');
+
+export const partnerSupabase = () => getBrowserSupabaseClient('partner');

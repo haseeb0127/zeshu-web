@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, MapPin, Navigation, Package, X } from "lucide-react";
-import { riderSupabase } from "@/app/lib/browser-supabase";
+import { usePathname } from "next/navigation";
+import { riderSupabase, partnerSupabase } from "@/app/lib/browser-supabase";
 
-const supabase = riderSupabase();
+
 
 type Offer = {
   id: string;
@@ -43,6 +44,8 @@ type Trip = {
 const label = (value: string) => value.replaceAll("_", " ");
 
 export default function MoveMatchingRiderPanel({ online }: { online: boolean }) {
+  const pathname = usePathname();
+  const supabase = pathname?.startsWith('/partner/') ? partnerSupabase() : riderSupabase();
   const [offers, setOffers] = useState<Offer[]>([]);
   const [trip, setTrip] = useState<Trip | null>(null);
   const [otp, setOtp] = useState("");

@@ -194,5 +194,21 @@ jobs:
             "$base/api/cron/support-whatsapp" || true)"
           test "$code" = "401" || { echo "WhatsApp cron expected 401 without bearer token, got $code"; exit 1; }
 
+      - name: Verify partner portal guest and admin boundaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://zeshu-web-staging.asif-mohammed0127.workers.dev"
+          for route in /partner /partner/apply /partner.webmanifest; do
+            code="$(curl -sS -L -o /dev/null -w '%{http_code}' "$base$route")"
+            test "$code" = "200" || { echo "$route returned $code"; exit 1; }
+          done
+          for route in /api/partner/workspaces /api/admin/partner-applications; do
+            code="$(curl -sS -o /dev/null -w '%{http_code}' "$base$route")"
+            test "$code" = "401" || { echo "Guest boundary failed: $route $code"; exit 1; }
+          done
+          code="$(curl -sS -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' --data '{}' "$base/api/partner/applications")"
+          test "$code" = "401" || { echo "Guest application boundary failed: $code"; exit 1; }
+
       - name: Staging deployment summary
         run: echo "Cloudflare staging deploy, runtime safety, Razorpay TEST readiness, customer routes, and auth-boundary smoke checks passed."

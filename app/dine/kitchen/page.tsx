@@ -1,7 +1,8 @@
 "use client";
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import Link from "next/link";
-import {customerSupabase} from "@/app/lib/browser-supabase";
+import {usePathname} from "next/navigation";
+import {customerSupabase,partnerSupabase} from "@/app/lib/browser-supabase";
 import {qrcodegen} from "@/app/lib/dine-qr-code";
 import {ChefHat,Printer,RefreshCw,ShieldCheck,Volume2} from "lucide-react";
 
@@ -27,6 +28,9 @@ function Qr({url}:{url:string}){
  </svg>:<p>Unable to create QR code</p>;
 }
 export default function DineKitchen(){
+ const pathname=usePathname();
+ const partnerMode=pathname?.startsWith('/partner/');
+ const supabase=partnerMode?partnerSupabase():customerSupabase();
  const [data,setData]=useState<Snapshot>(empty),[venue,setVenue]=useState("");
  const [userId,setUserId]=useState(""),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
  const [error,setError]=useState(""),[notice,setNotice]=useState("");
@@ -43,7 +47,7 @@ export default function DineKitchen(){
  const canKitchen=["OWNER","MANAGER","KITCHEN"].includes(selected?.role||"");
  const canBookings=["OWNER","MANAGER","WAITER"].includes(selected?.role||"");
  const token=async()=>{
-  const {data:{session}}=await customerSupabase().auth.getSession();
+  const {data:{session}}=await supabase.auth.getSession();
   if(!session?.access_token)throw Error("Sign in with your Zeshu mobile OTP first.");
   setUserId(session.user.id);return session.access_token;
  };
@@ -119,13 +123,13 @@ export default function DineKitchen(){
     </div>
    </header>
    {userId&&<p className="mt-3 text-xs text-slate-500">Your Zeshu user ID (share privately with Zeshu admin for restaurant onboarding): <code>{userId}</code></p>}
-   {error&&<p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">{error} {!userId&&<Link href="/" className="underline">Sign in →</Link>}</p>}
+   {error&&<p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">{error} {!userId&&<Link href={partnerMode?"/partner":"/"} className="underline">Sign in →</Link>}</p>}
    {notice&&<p role="status" className="mt-4 rounded-xl bg-emerald-50 p-4 text-sm font-bold text-emerald-900">{notice}</p>}
    {loading&&<p className="mt-5 text-sm">Loading approved restaurant…</p>}
    {!loading&&!selected&&<div className="mt-5 rounded-2xl bg-white p-6">
     <h2 className="text-xl font-black">Not assigned to a restaurant yet</h2>
     <p className="mt-2 text-sm text-slate-600">Sign in using the normal Zeshu OTP, then ask Zeshu admin to assign your account to an FSSAI-verified restaurant. Guest customers cannot enter the kitchen board.</p>
-    <Link href="/" className="mt-4 inline-block rounded-xl bg-emerald-800 px-4 py-3 text-sm font-bold text-white">Open Zeshu login</Link>
+    <Link href={partnerMode?"/partner":"/"} className="mt-4 inline-block rounded-xl bg-emerald-800 px-4 py-3 text-sm font-bold text-white">Open Zeshu login</Link>
    </div>}
    {selected&&<>
     {data.restaurants.length>1&&<select value={venue} onChange={e=>{setVenue(e.target.value);seen.current=null;void load(e.target.value);}} className="mt-4 rounded-xl border bg-white p-3">{data.restaurants.map(r=><option key={r.id} value={r.id}>{r.name} · {r.role}</option>)}</select>}

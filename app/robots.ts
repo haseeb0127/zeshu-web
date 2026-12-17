@@ -12,6 +12,8 @@ export default function robots(): MetadataRoute.Robots {
       allow: ["/", "/_next/"],
       disallow: [
         "/admin",
+        "/partner$",
+        "/partner/",
         "/api",
         "/checkout",
         "/account",
