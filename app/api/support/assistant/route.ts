@@ -937,7 +937,15 @@ export async function POST(request: Request) {
   }
 
   const message = redactSensitive(rawMessage);
-  const service = supabaseUrl && serviceRoleKey
+  // Public policy FAQ responses do not require product or account lookups.
+  // In particular, "WhatsApp support available?" must not query the catalogue.
+  // Keep these authoritative published-policy answers available during provider outages.
+  const publicCandidate = !userId ? fallbackAnswer(message, {}, false) : null;
+  const publicPolicyFaq = publicCandidate?.resolved === true && [
+    'Delivery fee help', 'Seller verification help', 'Privacy and data help',
+    'WhatsApp support availability', 'Zeshu service model',
+  ].includes(publicCandidate.subject);
+  const service = !publicPolicyFaq && supabaseUrl && serviceRoleKey
     ? createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } })
     : null;
   const moveServiceIntent = rideIntent(message) || courierIntent(message) || carShareIntent(message) || travelIntent(message);
@@ -949,7 +957,7 @@ export async function POST(request: Request) {
       ? { move_services: getMoveServiceReadiness() }
       : {};
 
-  const guidedResult = fallbackAnswer(message, liveContext, Boolean(userId));
+  const guidedResult = publicPolicyFaq && publicCandidate ? publicCandidate : fallbackAnswer(message, liveContext, Boolean(userId));
   let result = guidedResult;
   let source: 'ai' | 'guided' = 'guided';
 
@@ -961,7 +969,7 @@ export async function POST(request: Request) {
   // Deterministic Zeshu rules own protected cases. The language model may improve
   // safe informational answers, but it cannot turn a payment/refund/safety/provider
   // dispute, protected account change, or explicit human request into self-service.
-  if (aiEnabled && guidedResult.resolved) {
+  if (aiEnabled && guidedResult.resolved && !publicPolicyFaq) {
     try {
       const conversationInput = history.map((turn) => ({
         role: turn.role === 'CUSTOMER' ? 'user' : 'assistant',

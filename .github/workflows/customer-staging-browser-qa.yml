@@ -99,6 +99,17 @@ jobs:
              !home.includes('https://zeshu.in/#website')){
             throw new Error('Organization / WebSite JSON-LD missing from initial server HTML');
           }
+          const { readFileSync } = await import('node:fs');
+          for (const [url, file] of [
+            ['/favicon.ico','app/favicon.ico'],
+            ['/zeshu-glossy-icon-192.png','public/zeshu-glossy-icon-192.png'],
+          ]) {
+            const response = await fetch(origin + url, { cache: 'no-store' });
+            if (!response.ok) throw new Error('Branded favicon unavailable: ' + url + ' HTTP ' + response.status);
+            const actual = Buffer.from(await response.arrayBuffer());
+            if (!actual.equals(readFileSync(file))) throw new Error('Branded favicon bytes mismatch: ' + url);
+          }
+          if (!home.includes('/zeshu-glossy-icon-192.png')) throw new Error('Branded favicon missing from homepage metadata');
           console.log('ZESHU_SEO_STAGING_SMOKE=PASS');
           NODE
 
@@ -609,9 +620,22 @@ jobs:
             ];
 
             for (const [question, expected] of guidedCases) {
+              console.log('HELP_FAQ_START: ' + question);
               await input.fill(question);
+              const responsePromise = page.waitForResponse(response =>
+                new URL(response.url()).pathname === '/api/support/assistant' &&
+                response.request().method() === 'POST' &&
+                response.request().postDataJSON()?.message === question,
+                { timeout: 30000 });
               await page.getByRole('button', { name: 'Send', exact: true }).click();
+              const response = await responsePromise;
+              const payload = await response.json().catch(() => ({}));
+              assert(response.ok(), 'Public FAQ HTTP ' + response.status() + ': ' + question);
+              assert(payload.signed_in === false && payload.handoff?.created === false, 'Public FAQ auth boundary failed: ' + question);
+              assert(!payload.context_used?.some(key => key === 'orders' || key === 'rewards'), 'Public FAQ exposed private context: ' + question);
+              assert(String(payload.answer || '').toLowerCase().includes(expected.toLowerCase()), 'Public FAQ response missing required policy: ' + question + ' | ' + String(payload.answer || '').slice(0, 500));
               await page.waitForFunction((needle) => document.body.innerText.toLowerCase().includes(String(needle).toLowerCase()), expected, { timeout: 20000 });
+              console.log('HELP_FAQ_PASS: ' + question);
             }
 
             const move = await page.request.get(base + '/api/move/readiness');
