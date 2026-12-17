@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {parseCsv,previewImport,validGtin,gtinKey,findMaster,onlineStockPreview} from '../../app/lib/store-inventory.ts';
-assert(validGtin('8901234567890')===false);
+assert(validGtin('8901234567891')===false);
 assert(validGtin('4006381333931'));
 assert.equal(gtinKey('4006381333931'),'04006381333931');
 assert.deepEqual(parseCsv('a,b\r\n"one, two","x""y"'),[['a','b'],['one, two','x"y']]);
