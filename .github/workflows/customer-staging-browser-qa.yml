@@ -154,6 +154,7 @@ jobs:
                 const h = await header.boundingBox(), b = await hub.boundingBox();
                 if (!h || !b || b.y < h.y+h.height-1) throw new Error('Header overlaps first service cards at '+width);
                 const more = hub.locator('nav[aria-label="More Zeshu departments and business links"]');
+                await hub.getByText('More Zeshu services & business links',{exact:true}).click();
                 for (const route of ['/pharmacy','/help','/professional-services','/partners','/earn','/earn/promoters','/app']) {
                   const link = more.locator('a[href="'+route+'"]');
                   if (!(await link.isVisible())) throw new Error('Missing department '+route+' at '+width);
@@ -251,10 +252,14 @@ jobs:
             const moveEntry = moveQuick.locator('a[href="/move"]').first();
             await moveEntry.waitFor({ state: 'visible', timeout: 10000 });
             assert(await moveEntry.isVisible(), 'Homepage Zeshu Move entry is missing');
+            assert(await page.locator('script[src*="checkout.razorpay.com"]').count() === 0, 'Payment SDK must not load while browsing');
+            const mic = await page.getByRole('button',{name:'Search by voice'}).boundingBox();
+            assert(mic && mic.width>=40 && mic.height>=40,'Voice target too small');
+            for(const dot of await moveQuick.getByRole('button',{name:/^Promotion \d+$/}).all()){const b=await dot.boundingBox();assert(b && b.width>=28 && b.height>=28,'Promotion target too small');}
             const promoSlides = moveQuick.locator('[data-slide]');
-            assert(await promoSlides.count() === 10, 'Homepage must show ten promotions with paused Green removed');
+            assert(await promoSlides.count() === 4, 'Homepage must show four focused promotions with paused Green removed');
             const promoText = (await promoSlides.allInnerTexts()).join(' ').replace(/\s+/g, ' ');
-            for (const promo of ['Shop in Jagtial', 'Zeshu Dine', 'Zeshu Fashion', 'Zeshu Pay', 'Zeshu Move']) {
+            for (const promo of ['Shop in Jagtial', 'Zeshu Dine', 'Zeshu Fashion', 'Zeshu Move']) {
               assert(promoText.includes(promo), `Homepage promo carousel is missing ${promo}`);
             }
             const promoScopes = await promoSlides.evaluateAll((slides) =>
@@ -324,13 +329,9 @@ jobs:
             assert(!homepageScript.includes('Checking previous payment'), 'Checkout status leaked into customer storefront');
             // Tap EVERY premium banner on mobile, navigate and return.
             // Catch black Android/WebView load errors and broken back navigation.
-            assert(await page.locator('[data-glossy-banner]').count() === 10, 'Homepage must expose ten honest service and shopping promotions with Green paused');
+            assert(await page.locator('[data-glossy-banner]').count() === 4, 'Homepage must expose four focused promotions');
             const bannerRoutes = [
-              ['dine','/dine'], ['fashion','/fashion'], ['pay','/pay'], ['move','/move'],
-              ['services','/services'],
-              ['weddings','/weddings'],
-              ['interiors','/interiors'],
-              ['support','/help'], ['app','/app'],
+              ['dine','/dine'], ['fashion','/fashion'], ['move','/move'],
             ];
             for (const [poster, route] of bannerRoutes) {
               const link = page.locator('[data-glossy-banner="' + poster + '"] a[aria-label^="Open "]');
@@ -351,7 +352,7 @@ jobs:
             }
             await page.waitForLoadState('networkidle', { timeout: 30000 });
             const allGlossyImages = moveQuick.locator('img[data-glossy-image]');
-            assert(await allGlossyImages.count() === 9, 'Nine optimized CGI images plus one dedicated dining illustration must remain available');
+            assert(await allGlossyImages.count() === 3, 'Three glossy images plus one dedicated dining illustration must remain available');
             assert(await page.locator('[data-glossy-banner="dine"] [data-dine-artwork]').count() === 1, 'Zeshu Dine needs its distinct premium dining artwork');
             const referenceArtworkUrl = await allGlossyImages.first().getAttribute('src');
             const artworkReady = await page.evaluate(async (url) => {

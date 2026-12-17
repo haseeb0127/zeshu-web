@@ -40,6 +40,7 @@ for (const destination of ['/weddings', '/interiors', '/services', '/dine']) {
 }
 
 assert(homeHub.includes('"/move"'), 'Homepage carousel must link to Move');
+assert((homeHub.match(/\{ scope:/g)||[]).length===4,'Only four main promotion slides');
 assert(page.includes('data-category-strip="marketplace"'), 'Mobile homepage must use icon-led marketplace category discovery');
 const productCard = read('app/components/ProductCard.tsx');
 assert(productCard.includes('data-product-card="marketplace"'), 'Product cards must use the professional marketplace card system');

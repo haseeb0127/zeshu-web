@@ -31,13 +31,7 @@ export default function HomeBusinessHub({ onShopNearby, onBrowseCatalog, onOpenS
     { scope:"Jagtial", title:t("Shop in Jagtial"), description:t("Groceries and everyday essentials from nearby sellers."), cta:t("Shop now"), action:"shop", poster:"shop", icon:ShoppingBag, theme:"bg-[#044c37]" },
     { scope:"Jagtial", title:t("Zeshu Dine"), description:t("Table reservations and meal pre-orders after restaurant verification. Kitchen-confirmed serving times."), cta:t("Explore dining"), action:"dine", poster:"dine", icon:ShoppingBag, theme:"bg-[#4a2810]" },
     { scope:"India", title:t("Zeshu Fashion"), description:t("Explore clothing and accessories from independent sellers where stock is available."), cta:t("Explore fashion"), action:"fashion", poster:"fashion", icon:ShoppingBag, theme:"bg-[#074734]" },
-    { scope:"India", title:t("Zeshu Pay"), description:t("Explore recharge and bill services supported by available providers."), cta:t("Explore Zeshu Pay"), action:"pay", poster:"pay", icon:Receipt, theme:"bg-[#074734]" },
     { scope:"Telangana", title:t("Zeshu Move"), description:t("Explore driver availability or request scheduled district transport quotes."), cta:anyMoveReady?t("Check availability"):t("See services"), action:"move", poster:"move", icon:Car, theme:"bg-[#074734]" },
-    { scope:"India", title:t("Zeshu Services"), description:t("Discover eligible services and request quotations."), cta:t("Explore services"), action:"services", poster:"services", icon:Grid2X2, theme:"bg-[#074734]" },
-    { scope:"India", title:t("Zeshu Weddings"), description:t("Plan celebrations and request quotes from suitable service providers."), cta:t("Explore weddings"), action:"weddings", poster:"weddings", icon:PartyPopper, theme:"bg-[#074734]" },
-    { scope:"India", title:t("Zeshu Interiors"), description:t("Discover interior design services and request a quote."), cta:t("Explore interiors"), action:"interiors", poster:"interiors", icon:Paintbrush, theme:"bg-[#074734]" },
-    { scope:"India", title:t("Customer Service"), description:t("Get help with orders, payments, delivery and your account."), cta:t("Get help"), action:"support", poster:"support", icon:Bot, theme:"bg-[#074734]" },
-    { scope:"India", title:t("Zeshu App"), description:t("Shop, fashion, pay, move and services in one convenient app."), cta:t("Open app"), action:"app", poster:"app", icon:ShoppingBag, theme:"bg-[#074734]" },
   ];
   const onScroll=()=>{const el=trackRef.current;if(!el)return;const items=Array.from(el.querySelectorAll<HTMLElement>("[data-slide]"));let closest=0,dist=Infinity;items.forEach((item,i)=>{const delta=Math.abs(item.offsetLeft-el.offsetLeft-el.scrollLeft);if(delta<dist){dist=delta;closest=i}});setIndex(closest)};
   const go=(next:number)=>{const el=trackRef.current;if(!el)return;const items=Array.from(el.querySelectorAll<HTMLElement>("[data-slide]"));const n=(next+items.length)%items.length;el.scrollTo({left:items[n].offsetLeft-el.offsetLeft,behavior:"smooth"});setIndex(n);};
@@ -57,37 +51,14 @@ export default function HomeBusinessHub({ onShopNearby, onBrowseCatalog, onOpenS
           {label:t("Meat & Fish"), icon:ShoppingBag, action:()=>document.getElementById("zeshu-meat-fish")?.scrollIntoView({behavior:"smooth",block:"start"}), status:t("Explore"), tone:"bg-[#fff0f0] text-[#ba433c]"},
           {label:t("Dine"), icon:ShoppingBag, href:"/dine", status:t("Explore"), tone:"bg-[#fff3e4] text-[#b66b16]"},
           {label:t("Pay"), icon:CreditCard, href:"/pay", status:t("Plans only"), tone:"bg-[#e9f1ff] text-[#1466ec]"},
-          {label:t("Move"), icon:CarFront, href:"/move", status:anyMoveReady?t("Check availability"):t("Quote requests"), tone:"bg-[#fff2e8] text-[#ef790e]"}
+          {label:t("Move"), icon:CarFront, href:"/move", status:anyMoveReady?t("Explore"):t("Get a quote"), tone:"bg-[#fff2e8] text-[#ef790e]"}
         ].map(item => <div key={item.label} className="min-w-0 text-center">
           {'href' in item && item.href
             ? <Link href={item.href} className={`zeshu-premium-department mx-auto flex h-[49px] w-full items-center justify-center rounded-[17px] ${item.tone} md:h-16`} aria-label={item.label}><item.icon size={27} strokeWidth={2.5} aria-hidden="true"/></Link>
             : <button type="button" onClick={item.action} className={`zeshu-premium-department mx-auto flex h-[49px] w-full items-center justify-center rounded-[17px] ${item.tone} md:h-16`} aria-label={item.label}><item.icon size={27} strokeWidth={2.5} aria-hidden="true"/></button>}
           <span className="mt-1 block truncate text-[10px] font-extrabold leading-4 text-[#171b2d] md:text-sm">{item.label}</span>
-          <span className="block truncate text-[8.5px] font-semibold text-slate-500 md:text-xs">{item.status}</span>
+          <span className="block text-[9px] font-semibold leading-tight text-slate-700 md:text-xs">{item.status}</span>
         </div>)}
-      </nav>
-      <p className="mb-2 mt-4 text-[11px] font-black uppercase tracking-wider text-[#075E45] md:text-sm">{t("Quotes & Local Pros")}</p>
-      <nav aria-label="Explore professional quotes and fashion" className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-4">
-        {[
-          {label:t("Weddings"), href:"/weddings", icon:PartyPopper, status:t("Get a quote"), tone:"bg-[#fff2eb] text-[#b95b31]"},
-          {label:t("Interiors"), href:"/interiors", icon:Paintbrush, status:t("Get a quote"), tone:"bg-[#eff5ee] text-[#397149]"},
-          {label:t("Home Services"), href:"/services", icon:Grid2X2, status:t("Enquire only"), tone:"bg-[#e8f5fc] text-[#156f90]"},
-          {label:t("Fashion"), href:"/fashion", icon:ShoppingBag, status:t("Explore listings"), tone:"bg-[#fff0f4] text-[#cb3370]"}
-        ].map(item => <Link key={item.href} href={item.href} className="flex min-w-0 items-center gap-2 rounded-xl border border-[#e8eee7] bg-white p-2 text-left shadow-sm md:px-4 md:py-3">
-          <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${item.tone} md:h-11 md:w-11`}><item.icon size={19} aria-hidden="true"/></span>
-          <span className="min-w-0"><span className="block truncate text-[11px] font-black text-[#171b2d] md:text-sm">{item.label}</span><span className="block truncate text-[9px] font-medium text-slate-500 md:text-xs">{item.status}</span></span>
-        </Link>)}
-      </nav>
-      <nav aria-label="More Zeshu departments and business links" className="mt-3 flex flex-wrap gap-1.5 border-t border-emerald-100 pt-3">
-        {[
-          {label:"Pharmacy",href:"/pharmacy",status:"Partner pilot"},
-          {label:"Customer Service",href:"/help"},
-          {label:"Professional Services",href:"/professional-services"},
-          {label:"Partners",href:"/partners"},
-          {label:"Earn with Zeshu",href:"/earn"},
-          {label:"Promoters",href:"/earn/promoters"},
-          {label:"Zeshu App",href:"/app"},
-        ].map(item => <Link key={item.href} href={item.href} className="inline-flex min-h-9 max-w-full flex-wrap items-center gap-x-1 rounded-lg border border-emerald-100 bg-emerald-50/60 px-2.5 py-1.5 text-[11px] font-bold text-[#075E45] hover:bg-emerald-100 md:text-xs"><span>{t(item.label)}</span>{item.status && <span className="text-[10px] font-medium text-slate-600">· {t(item.status)}</span>}</Link>)}
       </nav>
     </div>
 
@@ -119,10 +90,10 @@ export default function HomeBusinessHub({ onShopNearby, onBrowseCatalog, onOpenS
         </article>)}
       </div>
       <div className="flex items-center justify-between px-1 py-2 md:py-3">
-        <div className="flex gap-[5px]">{slides.map((s,i)=><button type="button" key={s.title} onClick={()=>go(i)} aria-label={`Promotion ${i+1}`} aria-current={index===i?'true':undefined} className={`h-[7px] rounded-full transition-all ${index===i?"w-[22px] bg-[#075E45]":"w-[7px] bg-[#d4d9e3]"}`}/>)}</div>
+        <div className="flex gap-[5px]">{slides.map((s,i)=><button type="button" key={s.title} onClick={()=>go(i)} aria-label={`Promotion ${i+1}`} aria-current={index===i?'true':undefined} className="grid min-h-11 min-w-11 place-items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-800"><span aria-hidden="true" className={`h-2 rounded-full transition-all ${index===i?"w-6 bg-[#075E45]":"w-2 bg-[#687780]"}`}/></button>)}</div>
         <div className="flex gap-2">
-          <button type="button" onClick={()=>go(index-1)} aria-label="Previous promotion" className="grid h-[34px] w-[34px] place-items-center rounded-full border-[1.5px] border-[#253447] bg-white text-[#182336]"><ChevronLeft size={21}/></button>
-          <button type="button" onClick={()=>go(index+1)} aria-label="Next promotion" className="grid h-[34px] w-[34px] place-items-center rounded-full border-[1.5px] border-[#253447] bg-white text-[#182336]"><ChevronRight size={21}/></button>
+          <button type="button" onClick={()=>go(index-1)} aria-label="Previous promotion" className="grid h-11 w-11 place-items-center rounded-full border-[1.5px] border-[#253447] bg-white text-[#182336]"><ChevronLeft size={21}/></button>
+          <button type="button" onClick={()=>go(index+1)} aria-label="Next promotion" className="grid h-11 w-11 place-items-center rounded-full border-[1.5px] border-[#253447] bg-white text-[#182336]"><ChevronRight size={21}/></button>
         </div>
       </div>
     </div>
@@ -148,10 +119,40 @@ export default function HomeBusinessHub({ onShopNearby, onBrowseCatalog, onOpenS
         <span className="mt-1 block min-h-[28px] text-[10px] font-extrabold leading-[1.25] text-[#1c2537] md:text-sm">{t(item.label)}</span>
       </button>)}
     </div>
+    <div className="mt-3 rounded-2xl border border-emerald-100 bg-white p-3 md:p-4">
+      <p className="mb-2 mt-4 text-[11px] font-black uppercase tracking-wider text-[#075E45] md:text-sm">{t("Quotes & Local Pros")}</p>
+      <nav aria-label="Explore professional quotes and fashion" className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-4">
+        {[
+          {label:t("Weddings"), href:"/weddings", icon:PartyPopper, status:t("Get a quote"), tone:"bg-[#fff2eb] text-[#b95b31]"},
+          {label:t("Interiors"), href:"/interiors", icon:Paintbrush, status:t("Get a quote"), tone:"bg-[#eff5ee] text-[#397149]"},
+          {label:t("Home Services"), href:"/services", icon:Grid2X2, status:t("Enquire only"), tone:"bg-[#e8f5fc] text-[#156f90]"},
+          {label:t("Fashion"), href:"/fashion", icon:ShoppingBag, status:t("Explore listings"), tone:"bg-[#fff0f4] text-[#cb3370]"}
+        ].map(item => <Link key={item.href} href={item.href} className="flex min-w-0 items-center gap-2 rounded-xl border border-[#e8eee7] bg-white p-2 text-left shadow-sm md:px-4 md:py-3">
+          <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${item.tone} md:h-11 md:w-11`}><item.icon size={19} aria-hidden="true"/></span>
+          <span className="min-w-0"><span className="block truncate text-[11px] font-black text-[#171b2d] md:text-sm">{item.label}</span><span className="block truncate text-[9px] font-medium text-slate-700 md:text-xs">{item.status}</span></span>
+        </Link>)}
+      </nav>
+      <details className="mt-3"><summary className="cursor-pointer rounded-lg py-2 text-sm font-bold text-[#075E45]">More Zeshu services &amp; business links</summary>
+      <nav aria-label="More Zeshu departments and business links" className="mt-3 flex flex-wrap gap-1.5 border-t border-emerald-100 pt-3">
+        {[
+          {label:"Pharmacy",href:"/pharmacy",status:"Partner pilot"},
+          {label:"Customer Service",href:"/help"},
+          {label:"Zeshu Pay",href:"/pay"},
+          {label:"Zeshu Services",href:"/services"},
+          {label:"Zeshu Weddings",href:"/weddings"},
+          {label:"Zeshu Interiors",href:"/interiors"},
+          {label:"Professional Services",href:"/professional-services"},
+          {label:"Partners",href:"/partners"},
+          {label:"Earn with Zeshu",href:"/earn"},
+          {label:"Promoters",href:"/earn/promoters"},
+          {label:"Zeshu App",href:"/app"},
+        ].map(item => <Link key={item.href} href={item.href} className="inline-flex min-h-9 max-w-full flex-wrap items-center gap-x-1 rounded-lg border border-emerald-100 bg-emerald-50/60 px-2.5 py-1.5 text-[11px] font-bold text-[#075E45] hover:bg-emerald-100 md:text-xs"><span>{t(item.label)}</span>{item.status && <span className="text-[10px] font-medium text-slate-600">· {t(item.status)}</span>}</Link>)}
+      </nav></details>
+    </div>
     <section id="zeshu-meat-fish" className="mt-3 rounded-[22px] border border-emerald-100 bg-[linear-gradient(115deg,#f5fbf6,#ffffff)] p-3 shadow-[0_3px_12px_rgba(17,24,39,.045)] md:mt-5 md:p-5" aria-label={t("Fresh meat & fish")}>
       <div className="flex flex-wrap items-end justify-between gap-1.5">
         <h3 className="text-[15px] font-black tracking-tight text-[#153d2a] md:text-xl">{t("Fresh meat & fish")}</h3>
-        <p className="text-[10px] font-semibold text-slate-500 md:text-xs">{t("Jagtial only · Verified sellers and safe delivery required")}</p>
+        <p className="text-[10px] font-semibold text-slate-700 md:text-xs">{t("Jagtial only · Verified sellers and safe delivery required")}</p>
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2 md:gap-4">
         {[

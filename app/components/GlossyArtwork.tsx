@@ -14,7 +14,7 @@ export type ZeshuGlossyKind = keyof typeof ZESHU_GLOSSY_IMAGES;
 export default function GlossyArtwork({kind,loading="lazy"}:{kind:ZeshuGlossyKind;loading?:"lazy"|"eager"}) {
  return <div data-glossy-art={kind} aria-hidden="true" className="pointer-events-none overflow-hidden" style={{position:"absolute",inset:0,zIndex:0} as CSSProperties}>
   <div className="absolute inset-y-0 right-0 w-[70%] overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_20%)]">
-   <img data-glossy-image={kind} src={ZESHU_GLOSSY_IMAGES[kind]} alt="" loading={loading} decoding="async" className="absolute right-0 top-0 h-full w-[187%] max-w-none object-cover object-right"/>
+   <img data-glossy-image={kind} src={ZESHU_GLOSSY_IMAGES[kind]} alt="" loading={loading} fetchPriority={loading==="eager"?"high":"low"} decoding="async" className="absolute right-0 top-0 h-full w-[187%] max-w-none object-cover object-right"/>
   </div>
   <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(1,38,27,.98)_0%,rgba(1,46,33,.84)_37%,rgba(1,49,34,.27)_65%,transparent_91%)]"/>
  </div>;
