@@ -23,6 +23,18 @@ const publicSupabaseKey =
     : configuredSupabaseKey;
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: "/:path*", headers: [
+      { key: "Strict-Transport-Security", value: "max-age=31536000" },
+      { key: "X-Frame-Options", value: "SAMEORIGIN" },
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      // Narrow enforced CSP; strict script/connect rules require payment and maps testing.
+      { key: "Content-Security-Policy", value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'" },
+    ] }];
+  },
   turbopack: {
     root: projectRoot,
   },

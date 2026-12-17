@@ -38,6 +38,10 @@ assert(home.includes("dynamic(() => import('./components/OrderStatusTimeline'))"
 assert(!home.includes("dynamic(() => import('./components/GreenOrderImpact'))"),'Owner-paused Green must not load a checkout/order chunk');
 assert(home.includes('window.requestIdleCallback(saveProducts'),'Optional product cache writes must not block initial Android paint');
 assert(home.includes('setContentError(true);'),'Live catalog failures must not masquerade as verified inventory');
-assert(home.includes('<Script id="razorpay-checkout-js"'),'Preserve existing checkout script and payment behavior');
+const loader=get('app/lib/razorpay-browser.ts');
+assert(!home.includes('<Script id="razorpay-checkout-js"'),'Do not load payment SDK on ordinary browsing');
+assert(home.includes('await ensureRazorpayCheckout()'),'Payment SDK must load only in explicit payment handlers');
+assert(loader.includes('https://checkout.razorpay.com/v1/checkout.js'),'Keep official payment SDK');
+assert(home.indexOf('await ensureRazorpayCheckout()') < home.indexOf("fetch('/api/create-razorpay-order'"),'SDK readiness must precede gateway order creation');
 assert(art.includes('loading={loading}') && art.includes('decoding="async"'),'Glossy posters must retain native lazy decoding');
 console.log('PASS: faster PWA/Android launch, deferred map/reviews, nonblocking seller request, idle cache and unchanged payment / offline privacy.');
