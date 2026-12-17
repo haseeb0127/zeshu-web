@@ -3,8 +3,8 @@ export const runtime='nodejs'; export const dynamic='force-dynamic';
 export async function GET(request:Request){
  const user=await dineUser(request); if(!user?.phone||!user.phone_confirmed_at)return response({error:'Verified mobile sign-in required.'},401);
  const db=await dineService(); if(!db)return response({error:'Partner workspace unavailable.'},503);
- const phone=user.phone.replace(/\D/g,'').slice(-10);
- if(!/^\d{10}$/.test(phone))return response({error:'Verified Indian mobile required.'},403);
+ const phone=user.phone.match(/^\+?91([6-9]\d{9})$/)?.[1];
+ if(!phone)return response({error:'Verified Indian mobile required.'},403);
  const [staff,stores,riders,promoters]=await Promise.all([
   db.from('dine_restaurant_staff').select('restaurant_id,role').eq('user_id',user.id).eq('active',true).limit(30),
   db.from('vendors').select('id,business_name,admin_suspended').eq('owner_id',user.id).limit(30),

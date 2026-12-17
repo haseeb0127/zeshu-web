@@ -19,3 +19,22 @@ export function previewMembership(events:MembershipEvent[],outletId:string,month
  for(const id of excluded)eligible.delete(id);
  return {eligibleOrders:eligible.size,remainingFree:Math.max(0,FOUNDING_PLAN.freeOrders-eligible.size),proposedFeePaise:eligible.size>FOUNDING_PLAN.freeOrders?FOUNDING_PLAN.monthlyFeePaise:0,billingEnabled:false};
 }
+
+// Date estimates only. Never transfer or withhold funds using this preview.
+export type PayoutLane='LOCAL_SELLER'|'NATIONWIDE_SHIPPER'|'RIDER';
+export function proposedPayoutDate(lane:PayoutLane,fulfilledAt:Date):string{
+ if(!Number.isFinite(fulfilledAt.getTime()))throw Error('Invalid fulfilment date');
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(fulfilledAt);
+ const val=(key:string)=>Number(parts.find(p=>p.type===key)?.value);
+ const local=new Date(Date.UTC(val('year'),val('month')-1,val('day')));const day=local.getUTCDay();
+ // Monday-Sunday local orders, Wednesday of following week; Sunday +3.
+ const delta=lane==='LOCAL_SELLER'?((7-((day+6)%7))+2):lane==='NATIONWIDE_SHIPPER'?7:Array.from({length:7},(_,i)=>i+1).find(i=>[2,5].includes((day+i)%7))!;
+ local.setUTCDate(local.getUTCDate()+delta);return local.toISOString().slice(0,10);
+}
+export function previewSettlementPaise(input:{reconciledGross:number;authorizedGatewayCosts:number;validRefunds:number;statutoryDeductions:number;authorizedOtherCosts:number}){
+ if(Object.values(input).some(n=>!Number.isSafeInteger(n)||n<0))throw Error('Amounts must be nonnegative integer paise');
+ const deductions=input.authorizedGatewayCosts+input.validRefunds+input.statutoryDeductions+input.authorizedOtherCosts;
+ if(!Number.isSafeInteger(deductions))throw Error('Invalid total');
+ const balance=input.reconciledGross-deductions;
+ return {grossPaise:input.reconciledGross,deductionsPaise:deductions,proposedPayoutPaise:Math.max(balance,0),unresolvedAdjustmentPaise:Math.max(-balance,0),releaseEnabled:false};
+}

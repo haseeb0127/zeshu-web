@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {FOUNDING_PLAN,indiaMonth,previewMembership,type MembershipEvent} from '../../app/lib/founding-partner.ts';
+import {FOUNDING_PLAN,indiaMonth,previewMembership,proposedPayoutDate,previewSettlementPaise,type MembershipEvent} from '../../app/lib/founding-partner.ts';
 assert.equal(indiaMonth(new Date('2026-12-31T18:29:59Z')),'2026-12');
 assert.equal(indiaMonth(new Date('2026-12-31T18:30:00Z')),'2027-01');
 const rows:MembershipEvent[]=Array.from({length:11},(_,i)=>({id:String(i),outletId:'A',completedAt:'2026-12-18T10:00:00Z',channel:i%2?'TABLE_QR':'DELIVERY',status:'COMPLETED',test:false,fraud:false}));
@@ -12,3 +12,11 @@ assert.equal(previewMembership(rows,'A','2027-01').eligibleOrders,0);
 assert.equal(previewMembership([...rows.slice(0,10),{...rows[10],test:true}],'A','2026-12').eligibleOrders,10);
 assert.equal(FOUNDING_PLAN.billingEnabled,false);
 console.log('ZESHU_FOUNDING_PARTNER_QA=PASS');
+
+assert.equal(proposedPayoutDate('LOCAL_SELLER',new Date('2026-12-21T10:00:00Z')),'2026-12-30');
+assert.equal(proposedPayoutDate('LOCAL_SELLER',new Date('2026-12-27T10:00:00Z')),'2026-12-30');
+assert.equal(proposedPayoutDate('NATIONWIDE_SHIPPER',new Date('2026-12-27T20:00:00Z')),'2027-01-04');
+assert.equal(proposedPayoutDate('RIDER',new Date('2026-12-22T10:00:00Z')),'2026-12-25');
+assert.equal(previewSettlementPaise({reconciledGross:20000,authorizedGatewayCosts:300,validRefunds:500,statutoryDeductions:100,authorizedOtherCosts:0}).proposedPayoutPaise,19100);
+assert.equal(previewSettlementPaise({reconciledGross:200,authorizedGatewayCosts:300,validRefunds:0,statutoryDeductions:0,authorizedOtherCosts:0}).unresolvedAdjustmentPaise,100);
+console.log('ZESHU_PAYOUT_PREVIEW_QA=PASS');

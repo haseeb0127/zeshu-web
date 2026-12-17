@@ -544,7 +544,7 @@ export default function VendorDashboard() {
   };
 
   const logout = async () => {
-    const { error: signOutError } = await supabase.auth.signOut();
+    const { error: signOutError } = await supabase.auth.signOut({scope:'local'});
     if (signOutError) {
       console.error("Vendor sign out failed:", signOutError);
       setError("Could not sign out safely. Please try again.");
